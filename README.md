@@ -1,6 +1,13 @@
-<p align="center">
-  <img src="./assets/banner.svg" alt="Super Site Master — Studio-grade web design, 10 physical microinteractions, auto favicons & Cloudflare security for AI agents" width="100%" />
-</p>
+```text
+  ____  _   _ ____  _____ ____     ____ ___ _____ _____   __  __    _    ____ _____ _____ ____
+ / ___|| | | |  _ \| ____|  _ \   / ___|_ _|_   _| ____| |  \/  |  / \  / ___|_   _| ____|  _ \
+ \___ \| | | | |_) |  _| | |_) |  \___ \| |  | | |  _|   | |\/| | / _ \ \___ \ | | |  _| | |_) |
+  ___) | |_| |  __/| |___|  _ <    ___) | |  | | | |___  | |  | |/ ___ \ ___) || | | |___|  _ <
+ |____/ \___/|_|   |_____|_| \_\  |____/___| |_| |_____| |_|  |_/_/   \_\____/ |_| |_____|_| \_\
+
+ ── STUDIO WEB CRAFT · 10 MICROINTERACTIONS · AUTO FAVICONS · WCAG 2.2 AA · CLOUDFLARE SECURITY ──
+                             npx skills add Teaga67/super-site-master
+```
 
 <p align="center">
   <a href="https://github.com/Teaga67/super-site-master/actions/workflows/validate.yml">

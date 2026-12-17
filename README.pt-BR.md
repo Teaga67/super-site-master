@@ -1,6 +1,13 @@
-<p align="center">
-  <img src="./assets/banner.svg" alt="Super Site Master — Design de estúdio, 10 microinterações físicas, favicons automáticos e segurança Cloudflare para agentes de IA" width="100%" />
-</p>
+```text
+  ____  _   _ ____  _____ ____     ____ ___ _____ _____   __  __    _    ____ _____ _____ ____
+ / ___|| | | |  _ \| ____|  _ \   / ___|_ _|_   _| ____| |  \/  |  / \  / ___|_   _| ____|  _ \
+ \___ \| | | | |_) |  _| | |_) |  \___ \| |  | | |  _|   | |\/| | / _ \ \___ \ | | |  _| | |_) |
+  ___) | |_| |  __/| |___|  _ <    ___) | |  | | | |___  | |  | |/ ___ \ ___) || | | |___|  _ <
+ |____/ \___/|_|   |_____|_| \_\  |____/___| |_| |_____| |_|  |_/_/   \_\____/ |_| |_____|_| \_\
+
+ ── DESIGN DE ESTÚDIO · 10 MICROINTERAÇÕES · FAVICONS AUTO · WCAG 2.2 AA · SEGURANÇA CLOUDFLARE ──
+                             npx skills add Teaga67/super-site-master
+```
 
 <p align="center">
   <a href="./README.md">English</a> · <strong>Português (BR)</strong> · <a href="./llms.txt">llms.txt (Para Agentes de IA)</a>

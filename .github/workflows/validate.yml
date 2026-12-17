@@ -29,8 +29,8 @@ jobs:
 
             // 1. Validate plugin.json
             const plugin = JSON.parse(fs.readFileSync("plugin.json", "utf8"));
-            if (plugin.name !== "super-site-master" || !fs.existsSync(plugin.logo)) {
-              throw new Error("Invalid plugin.json or missing logo");
+            if (plugin.name !== "super-site-master") {
+              throw new Error("Invalid plugin.json");
             }
 
             // 2. Validate SKILL.md frontmatter & links
@@ -54,10 +54,13 @@ jobs:
               if (!fs.existsSync(rel)) throw new Error("Broken llms.txt link: " + rel);
             }
 
-            // 4. Validate README banner exists
-            if (!fs.existsSync("assets/banner.svg")) throw new Error("Missing assets/banner.svg");
+            // 4. Ensure README uses ASCII art header (no external/local banner asset dependency)
+            const readme = fs.readFileSync("README.md", "utf8");
+            if (!readme.includes("```text") || readme.includes("./assets/")) {
+              throw new Error("README.md should use ASCII art without assets/ references");
+            }
 
-            console.log("Validated plugin.json, SKILL.md (" + links.length + " links), and llms.txt (" + llmsLinks.length + " links).");
+            console.log("Validated plugin.json, SKILL.md (" + links.length + " links), llms.txt (" + llmsLinks.length + " links), and ASCII header.");
           '
 
       - name: Syntax check and test favicon generator
@@ -77,7 +80,7 @@ jobs:
 
       - name: Check for accidental local paths or secrets
         run: |
-          if grep -rnE "C:\\\\Users\\\\|/Users/[a-zA-Z0-9._-]+/|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-proj-|sk-ant-" skills/ assets/ README.md README.pt-BR.md llms.txt AGENTS.md plugin.json SECURITY.md CONTRIBUTING.md CHANGELOG.md; then
+          if grep -rnE "C:\\\\Users\\\\|/Users/[a-zA-Z0-9._-]+/|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-proj-|sk-ant-" skills/ README.md README.pt-BR.md llms.txt AGENTS.md plugin.json SECURITY.md CONTRIBUTING.md CHANGELOG.md; then
             echo "Found forbidden local path or credential pattern!"
             exit 1
           fi
