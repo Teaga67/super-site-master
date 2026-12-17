@@ -21,11 +21,19 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validate SKILL.md frontmatter and relative links
+      - name: Validate SKILL.md, plugin.json, llms.txt and relative links
         run: |
           node -e '
             const fs = require("node:fs");
             const path = require("node:path");
+
+            // 1. Validate plugin.json
+            const plugin = JSON.parse(fs.readFileSync("plugin.json", "utf8"));
+            if (plugin.name !== "super-site-master" || !fs.existsSync(plugin.logo)) {
+              throw new Error("Invalid plugin.json or missing logo");
+            }
+
+            // 2. Validate SKILL.md frontmatter & links
             const skillDir = "skills/super-site-master";
             const content = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
             if (!/^---\n[\s\S]*?\bname:\s*super-site-master\b[\s\S]*?\bdescription:/m.test(content)) {
@@ -35,9 +43,21 @@ jobs:
             if (links.length < 9) throw new Error("Expected at least 9 relative links in SKILL.md");
             for (const rel of links) {
               const target = path.join(skillDir, rel);
-              if (!fs.existsSync(target)) throw new Error("Broken link: " + rel);
+              if (!fs.existsSync(target)) throw new Error("Broken SKILL.md link: " + rel);
             }
-            console.log("SKILL.md frontmatter and", links.length, "links validated.");
+
+            // 3. Validate llms.txt links
+            const llms = fs.readFileSync("llms.txt", "utf8");
+            const llmsLinks = [...llms.matchAll(/\]\((\.\/[^)]+)\)/g)].map((m) => m[1]);
+            if (llmsLinks.length < 10) throw new Error("Expected at least 10 links in llms.txt");
+            for (const rel of llmsLinks) {
+              if (!fs.existsSync(rel)) throw new Error("Broken llms.txt link: " + rel);
+            }
+
+            // 4. Validate README banner exists
+            if (!fs.existsSync("assets/banner.svg")) throw new Error("Missing assets/banner.svg");
+
+            console.log("Validated plugin.json, SKILL.md (" + links.length + " links), and llms.txt (" + llmsLinks.length + " links).");
           '
 
       - name: Syntax check and test favicon generator
@@ -49,7 +69,7 @@ jobs:
             --short "CI" \
             --bg "#0D1E26" \
             --fg "#F4F6F9" \
-            --accent "#C88A3B"
+            --accent "#DAA65E"
           for f in favicon.svg favicon.ico favicon-32x32.png apple-touch-icon.png icon-192.png icon-512.png site.webmanifest; do
             test -s "/tmp/favicon-ci-test/$f" || { echo "Missing generated asset: $f"; exit 1; }
           done
@@ -57,7 +77,7 @@ jobs:
 
       - name: Check for accidental local paths or secrets
         run: |
-          if grep -rnE "C:\\\\Users\\\\|/Users/[a-zA-Z0-9._-]+/|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-proj-|sk-ant-" skills/ README.md SECURITY.md; then
+          if grep -rnE "C:\\\\Users\\\\|/Users/[a-zA-Z0-9._-]+/|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-proj-|sk-ant-" skills/ assets/ README.md README.pt-BR.md llms.txt AGENTS.md plugin.json SECURITY.md CONTRIBUTING.md CHANGELOG.md; then
             echo "Found forbidden local path or credential pattern!"
             exit 1
           fi

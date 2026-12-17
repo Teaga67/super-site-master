@@ -1,0 +1,16 @@
+name: Feature / Pattern Proposal
+description: Suggest a new web pattern, microinteraction, or security rule
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to add or improve?
+      description: Explain the pattern, why it matters, and which module it belongs in.
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Accessibility, Performance & Security impact
+      description: How does this respect WCAG 2.2 AA, prefers-reduced-motion, and strict CSP?

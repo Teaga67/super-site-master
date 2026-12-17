@@ -1,18 +1,17 @@
 ---
 name: super-site-master
 description: >-
-  Super Skill Master completa para criação, redesign, refinamento, otimização,
-  auditoria, testes e blindagem de segurança de sites, landing pages, portfólios,
-  SaaS, e-commerce e web apps modernos. Unifica direção de arte anti-AI-slop
-  (Anthropic frontend-design, Impeccable, UI/UX Pro Max), design systems em
-  3 camadas (Tailwind v4, shadcn/ui, Web APIs modernas), copywriting/CRO/SEO
-  técnico, engenharia React/Next.js e Core Web Vitals (Vercel + Cloudflare
-  web-perf), acessibilidade WCAG 2.2 AA, testes reais via Playwright e o módulo
-  completo de Segurança Cloudflare (Cloudflare Security Audit multi-modo,
-  CSP/Headers Edge, Turnstile Siteverify e Zero Trust). Use sempre que o usuário
-  pedir para criar um site do zero, editar ou redesenhar uma interface web,
-  melhorar conversão/SEO/performance/acessibilidade ou auditar e blindar a
-  segurança de uma aplicação web.
+  Studio-grade website creation, redesign, refinement, physical microinteractions,
+  multi-device adaptation, Core Web Vitals optimization, WCAG 2.2 AA accessibility,
+  automatic favicon generation, Playwright testing, and Cloudflare security hardening
+  (Security Audit, strict Edge CSP/headers, Workers isolation, fail-closed Turnstile
+  siteverify, Zero Trust JWKS). Use whenever building a website, landing page,
+  portfolio, SaaS, dashboard, or e-commerce storefront from scratch, redesigning or
+  polishing an existing web UI, adding smooth microinteractions (elastic toggle,
+  magnetic button, hold-to-confirm, sliding navbar, morphing progress button,
+  gooey like, expanding search, origin menu), or auditing web performance and
+  Cloudflare security. / Super Skill Master para criação, redesign, microinterações,
+  adaptação multi-tela, favicons, SEO/CRO, performance e segurança Cloudflare em sites.
 ---
 
 # Super Site Master — Engenharia, Design de Estúdio & Segurança Cloudflare
