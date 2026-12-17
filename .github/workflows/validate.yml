@@ -1,0 +1,64 @@
+name: Validate Skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate SKILL.md frontmatter and relative links
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const skillDir = "skills/super-site-master";
+            const content = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
+            if (!/^---\n[\s\S]*?\bname:\s*super-site-master\b[\s\S]*?\bdescription:/m.test(content)) {
+              throw new Error("Invalid SKILL.md frontmatter");
+            }
+            const links = [...content.matchAll(/\]\((\.\/(?:references|scripts)\/[^)]+)\)/g)].map((m) => m[1]);
+            if (links.length < 9) throw new Error("Expected at least 9 relative links in SKILL.md");
+            for (const rel of links) {
+              const target = path.join(skillDir, rel);
+              if (!fs.existsSync(target)) throw new Error("Broken link: " + rel);
+            }
+            console.log("SKILL.md frontmatter and", links.length, "links validated.");
+          '
+
+      - name: Syntax check and test favicon generator
+        run: |
+          node --check skills/super-site-master/scripts/generate-favicons.mjs
+          node skills/super-site-master/scripts/generate-favicons.mjs \
+            --out /tmp/favicon-ci-test \
+            --name "CI Test" \
+            --short "CI" \
+            --bg "#0D1E26" \
+            --fg "#F4F6F9" \
+            --accent "#C88A3B"
+          for f in favicon.svg favicon.ico favicon-32x32.png apple-touch-icon.png icon-192.png icon-512.png site.webmanifest; do
+            test -s "/tmp/favicon-ci-test/$f" || { echo "Missing generated asset: $f"; exit 1; }
+          done
+          echo "All 7 favicon assets generated and verified."
+
+      - name: Check for accidental local paths or secrets
+        run: |
+          if grep -rnE "C:\\\\Users\\\\|/Users/[a-zA-Z0-9._-]+/|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sk-proj-|sk-ant-" skills/ README.md SECURITY.md; then
+            echo "Found forbidden local path or credential pattern!"
+            exit 1
+          fi
+          echo "Privacy & secret hygiene check passed."

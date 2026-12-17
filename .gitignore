@@ -1,0 +1,28 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Dependencies & Build
+node_modules/
+dist/
+build/
+.next/
+.wrangler/
+
+# Secrets & Environment (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.cf-turnstile-token
+
+# Logs & Temp
+*.log
+tmp/
+.tmp/
