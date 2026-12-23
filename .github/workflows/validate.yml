@@ -78,8 +78,11 @@ jobs:
               const lines = m[1].split(/\r?\n/);
               const maxW = Math.max(...lines.map((l) => [...l].length));
               if (maxW > 72) throw new Error(`${rf} ASCII banner exceeds 72 cols (${maxW})`);
-              if (!m[1].includes("███████╗") || !m[1].includes("███╗   ███╗")) {
-                throw new Error(`${rf} ASCII banner block lettering appears corrupted`);
+              if (!lines[0].startsWith("╭─") || !lines[lines.length - 1].startsWith("╰─")) {
+                throw new Error(`${rf} ASCII banner frame appears corrupted`);
+              }
+              if (lines.some((l) => [...l].length !== [...lines[0]].length)) {
+                throw new Error(`${rf} ASCII banner has misaligned box lines`);
               }
             }
 
