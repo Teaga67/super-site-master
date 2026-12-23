@@ -47,7 +47,7 @@
 
 **Super Site Master** is a single, progressive-disclosure **Agent Skill** that upgrades AI coding agents (**Antigravity**, **Claude Code**, **Cursor**, **Codex**, **OpenCode**) from generating generic "AI slop" templates into shipping **studio-grade, responsive, animated, WCAG 2.2 AA accessible, and Cloudflare-hardened websites**.
 
-Instead of bloating your context window with 15 overlapping skills, `super-site-master` synthesizes the best open-source frontend, UX, performance, microinteraction, and security practices into one lean orchestrator (`SKILL.md`) with **8 on-demand reference modules** and a **zero-dependency favicon/icon generator**.
+Instead of bloating your context window with 15 overlapping skills, `super-site-master` synthesizes the best open-source frontend, UX psychology, IxD motion, performance, and security practices into one lean orchestrator (`SKILL.md`) with **9 on-demand reference modules** and a **zero-dependency favicon/icon generator**.
 
 ---
 
@@ -95,7 +95,8 @@ skills/super-site-master/
     ├── 05-accessibility-audit-and-testing.md          # WCAG 2.2 AA, Web Interface Guidelines (file:line) & Playwright testing
     ├── 06-cloudflare-security-master.md               # Cloudflare Security Audit, Edge/CSP headers, Workers, Turnstile & Zero Trust
     ├── 07-pre-delivery-master-checklist.md            # Unified P0/P1/P2 ship gate before delivery
-    └── 08-adaptive-devices-and-microinteractions.md   # Multi-device/OS adaptation & 10 physical microinteraction specs
+    ├── 08-adaptive-devices-and-microinteractions.md   # Multi-device/OS adaptation, 5 motion laws & conditional microinteractions
+    └── 09-ux-psychology-heuristics-and-flows.md       # UX laws (Fitts, Hick, Doherty, Gestalt), 10 Nielsen heuristics & frictionless forms
 ```
 
 ---

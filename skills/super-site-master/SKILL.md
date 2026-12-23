@@ -34,7 +34,8 @@ Você atua como **Diretor de Design, Engenheiro Frontend Principal e Engenheiro 
 | Arquitetura React/Next.js, regras Vercel de performance, composição React 19, View Transitions nativas e Core Web Vitals (`web-perf`) | [04-frontend-engineering-and-performance.md](./references/04-frontend-engineering-and-performance.md) |
 | Auditoria de acessibilidade WCAG 2.2 AA, Web Interface Guidelines (`file:line`) e testes visuais/funcionais com Playwright | [05-accessibility-audit-and-testing.md](./references/05-accessibility-audit-and-testing.md) |
 | **Segurança Cloudflare**: Security Audit adversarial (Guidance / Diff / Unit / Six-Phase), CSP e headers por stack, Workers isolation, Turnstile Siteverify e Zero Trust JWT | [06-cloudflare-security-master.md](./references/06-cloudflare-security-master.md) |
-| Adaptação fluida (320px → 4K), consciência de dispositivo/OS (`pointer: fine/coarse`, safe-areas, DPR, contraste) e a **biblioteca condicional de 10 microinterações físicas** | [08-adaptive-devices-and-microinteractions.md](./references/08-adaptive-devices-and-microinteractions.md) |
+| Adaptação fluida (320px → 4K), consciência de dispositivo/OS (`pointer: fine/coarse`, safe-areas, DPR, contraste), leis de física de motion e biblioteca condicional de microinterações | [08-adaptive-devices-and-microinteractions.md](./references/08-adaptive-devices-and-microinteractions.md) |
+| Psicologia de UX (Fitts, Hick, Jakob, Doherty, Gestalt, Anti-Dark Patterns), 10 Heurísticas de Nielsen, arquitetura de fluxos sem becos sem saída, 4 Empty States e formulários sem atrito | [09-ux-psychology-heuristics-and-flows.md](./references/09-ux-psychology-heuristics-and-flows.md) |
 | Verificação final obrigatória antes de concluir qualquer entrega | [07-pre-delivery-master-checklist.md](./references/07-pre-delivery-master-checklist.md) |
 
 > **Script executável incluído na skill:**

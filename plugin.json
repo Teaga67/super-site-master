@@ -1,8 +1,8 @@
 {
   "name": "super-site-master",
   "displayName": "Super Site Master",
-  "version": "1.0.1",
-  "description": "Studio-grade website creation, redesign, conditional physical microinteractions, multi-device adaptation, zero-dependency favicon/PWA icon generation, Core Web Vitals, WCAG 2.2 AA, and full Cloudflare security (Security Audit, stack CSP profiles, fail-closed Turnstile, Zero Trust JWKS).",
+  "version": "1.1.0",
+  "description": "Studio-grade website creation, redesign, UX psychology & Nielsen heuristics, conditional physical microinteractions, multi-device adaptation, zero-dependency favicon/PWA icon generation, Core Web Vitals, WCAG 2.2 AA, and full Cloudflare security (Security Audit, stack CSP profiles, fail-closed Turnstile, Zero Trust JWKS).",
   "suggestedPrompts": [
     "Build a studio-grade landing page from scratch using super-site-master with physical microinteractions, generated favicons, and Cloudflare Turnstile + strict CSP",
     "Audit my web app for UI/UX, WCAG 2.2 AA accessibility, Core Web Vitals, and Cloudflare security vulnerabilities",

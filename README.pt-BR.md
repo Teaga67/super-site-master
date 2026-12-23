@@ -76,7 +76,7 @@ Copie `skills/super-site-master/` para o diretório de skills do seu agente:
 
 ---
 
-## Os 8 Módulos + Gerador de Favicons
+## Os 9 Módulos + Gerador de Favicons
 
 | Módulo | O que cobre |
 | :--- | :--- |
@@ -88,7 +88,8 @@ Copie `skills/super-site-master/` para o diretório de skills do seu agente:
 | [05 — Acessibilidade & Playwright](./skills/super-site-master/references/05-accessibility-audit-and-testing.md) | WCAG 2.2 AA, Web Interface Guidelines (`file:line`), `axe-core` + testes manuais e Playwright determinístico. |
 | [06 — Segurança Cloudflare Master](./skills/super-site-master/references/06-cloudflare-security-master.md) | Cloudflare Security Audit multi-modo, perfis de CSP por stack, Workers isolation, **Turnstile `siteverify` fail-closed**, **Zero Trust JWKS** e uso fora da Cloudflare. |
 | [07 — Checklist Pré-Entrega](./skills/super-site-master/references/07-pre-delivery-master-checklist.md) | Portão final unificado (`HG-01` a `HG-08`) antes de concluir qualquer entrega. |
-| [08 — Dispositivos & 10 Microinterações](./skills/super-site-master/references/08-adaptive-devices-and-microinteractions.md) | Adaptação multi-tela/OS e biblioteca condicional de 10 microinterações físicas com orçamento por superfície e parâmetros numéricos. |
+| [08 — Dispositivos & Microinterações](./skills/super-site-master/references/08-adaptive-devices-and-microinteractions.md) | Adaptação multi-tela/OS, 5 leis de física de motion e biblioteca condicional de microinterações com orçamento por superfície. |
+| [09 — Psicologia UX, Nielsen & Fluxos](./skills/super-site-master/references/09-ux-psychology-heuristics-and-flows.md) | Leis de UX (Fitts, Hick, Jakob, Doherty, Gestalt, Anti-Dark Patterns), 10 Heurísticas de Nielsen, 4 Empty States e formulários sem atrito. |
 | [scripts/generate-favicons.mjs](./skills/super-site-master/scripts/generate-favicons.mjs) | Gerador zero-dependency em Node.js de 8 artefatos de favicon/PWA (com `--help` e validação estrita de CLI). |
 
 ---

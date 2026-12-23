@@ -111,3 +111,24 @@ Use Media Queries de capacidade real do dispositivo (**feature detection**, nunc
   - Defina um `<svg class="sr-only"><defs><filter id="liquid-goo">…</filter></defs></svg>` reutilizável (100% compatível com CSP estrita!).
   - Use `<button aria-pressed="true|false" aria-label="Favoritar …">` para total acessibilidade; ao ativar, dispare gotas orbitais que se separam e reabsorvem organicamente + preenchimento líquido subindo por `clip-path`.
   - Sob `prefers-reduced-motion: reduce`, alterne apenas o preenchimento instantâneo sem explosão de partículas.
+
+---
+
+## Parte 3 — Leis de Física de Motion & Padrões Complementares de Produto
+
+### 5 Leis Práticas de Motion (Evitam Animações "Duras" ou Irritantes)
+1. **Duração proporcional à distância:** micro-estados (`120–180ms`), popovers/abas (`220–320ms`), drawers/modais (`300–420ms`). Nunca use a mesma duração para tudo.
+2. **Easing assimétrico:** entradas decididas que desaceleram suavemente (*ease-out*); saídas mais rápidas que entradas (*ease-in* ou `0.7×` da duração de entrada).
+3. **Interruptibilidade total:** se o usuário clicar, rolar ou fechar no meio de uma transição, a animação reverte imediatamente a partir do ponto atual — nunca trava a UI.
+4. **Exit animation antes de desmontar:** dê saída suave a modais, toasts e itens excluídos (colapso vertical limpo) antes de removê-los do DOM.
+5. **Sem spinner abaixo de `200ms`:** respostas abaixo do Limiar de Doherty (`< 400ms`) dispensam indicadores piscando; acima disso, use skeleton ou progresso determinado.
+
+### Padrões Complementares de Alto Uso (Escolha Sob Demanda)
+- **11. Feedback de erro com tremor horizontal (*shake*):** deslocamento curto (`±6px`, `320ms`) em campo/modal inválido acompanhado de mensagem inline acessível (`aria-invalid="true"`).
+- **12. Botão copiar → check temporário:** troca suave de ícone para `✓ Copiado` por `1.8s` + anúncio `aria-live="polite"`.
+- **13. Undo Toast com barra regressiva:** toast de ação reversível (excluir/arquivar) com barra de tempo que **pausa no hover/foco** e permite desfazer em 1 clique.
+- **14. Scroll fade mask:** máscara CSS (`mask-image: linear-gradient(...)`) nas bordas de listas/carrosséis roláveis sinalizando que há mais conteúdo.
+- **15. Tooltip com *intent delay*:** pequeno atraso (`250–350ms`) ao abrir para não piscar ao cruzar o mouse, abertura instantânea ao mover entre tooltips vizinhos e fechamento com `Escape`.
+- **16. Header inteligente no scroll:** *shrinking navbar* ou ocultação suave ao descer e retorno imediato ao subir (preservando acesso no topo e no foco de teclado).
+- **17. Checkbox com traço SVG animado (`stroke-dashoffset`)** e **Radio com ponto interno elástico** para formulários de alta percepção tátil.
+- **18. Feedback imediato de pressionamento (`active: scale(0.97)`)** em botões e controles táteis.

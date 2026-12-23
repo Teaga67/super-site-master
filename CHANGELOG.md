@@ -2,7 +2,11 @@
 
 All notable changes to **Super Site Master** are documented in this file.
 
-## [1.0.1] - 2026-12-23
+## [1.1.0] - 2026-12-23
+
+### Added
+- **New module `09-ux-psychology-heuristics-and-flows.md`:** Applied UX laws (Fitts, Hick, Jakob, Doherty `< 400ms`, Miller, Gestalt, Von Restorff, Peak-End, MAYA, anti-dark patterns), operational 10 Nielsen Heuristics checklist, dead-end-free navigation flows, 4 actionable empty states, and frictionless form ergonomics (onBlur validation, OTP paste/auto-advance, undo toast with hover pause, no spinner `< 200ms`).
+- **Motion physics & optical craft additions (`02` & `08`):** Nested border-radius formula (`inner = outer - padding`), dark-mode surface elevation & desaturation, two-layer shadows, image scrims, optical icon alignment, logical CSS properties, 5 practical motion physics laws (proportional duration, asymmetric easing, interruptibility, exit animations, no spinner `< 200ms`), and 8 complementary high-utility product microinteractions (error shake, copy-to-check, undo toast, scroll fade mask, intent-delay tooltip, smart scroll header, SVG checkbox stroke, active press feedback).
 
 ### Fixed
 - **Favicon & PWA icons (`generate-favicons.mjs`):** `apple-touch-icon.png` (180×180) and `icon-512-maskable.png` (512×512) now render with opaque full-bleed backgrounds (and 80% safe-zone scaling for maskable); `site.webmanifest` separates `purpose: "any"` and `purpose: "maskable"` entries and adds `id`, `lang`, and `description`.

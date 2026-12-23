@@ -71,11 +71,15 @@ Camada 3: Componentes (overrides específicos por componente)
 }
 ```
 
-### Regras de Dark Mode & Theming
+### Regras de Dark Mode, Elevação & Precisão Óptica
 - Defina `color-scheme: dark` em `<html>` no tema escuro (corrige scrollbars, controles nativos e inputs).
-- Sincronize `<meta name="theme-color">` com `--bg-canvas`.
-- Defina `background-color` e `color` explícitos em `<select>` nativos (evita bug de dropdown ilegível no Windows Dark Mode).
-- Evite flicker de hidratação no tema: injete um pequeno script bloqueante antes da pintura inicial (respeitando nonce/hash da CSP) ou use `next-themes` corretamente configurado.
+- **Elevação no Dark Mode:** comunique profundidade por **superfícies progressivamente mais claras** e bordas translúcidas sutis (`rgba` branco) — não por sombras pretas pesadas. Dessature cores vibrantes no dark mode para evitar vibração ocular.
+- **Sombras em 2 camadas:** combine *key light* (sombra curta/nítida) + *ambient light* (sombra ampla/suave) levemente tingidas pela matiz do fundo.
+- **Texto sobre imagens:** aplique sempre um *scrim* (gradiente escuro sutil) garantindo contraste ≥ 4.5:1 independente da foto.
+- **Fórmula de raio aninhado:** `raio_interno = max(0, raio_externo - padding)` — evita cantos visualmente "beliscados" entre container e filhos.
+- **Alinhamento óptico & CSS lógico:** ajuste ícones assimétricos (ex.: triângulo *play* `+1–2px` à direita), alinhe colunas numéricas de tabelas à direita com `tabular-nums`, documente escala fixa de `z-index` e prefira propriedades CSS lógicas (`margin-inline`, `padding-block`) para prontidão i18n/RTL.
+- Sincronize `<meta name="theme-color">` com `--bg-canvas` e defina `background-color` e `color` explícitos em `<select>` nativos (evita dropdown ilegível no Windows Dark Mode).
+- Evite flicker de hidratação no tema: use script externo síncrono (compatível com CSP `script-src 'self'`) ou nonce/hash.
 
 ---
 
