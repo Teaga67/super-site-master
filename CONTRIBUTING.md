@@ -5,7 +5,7 @@ Thank you for helping improve **Super Site Master**!
 ## Guiding Principles
 
 1. **Progressive Disclosure First:** Keep `skills/super-site-master/SKILL.md` concise (~120–160 lines). Put deep specifications, checklists, and code recipes in `skills/super-site-master/references/`.
-2. **Zero Dependencies for Helpers:** Executable scripts in `skills/super-site-master/scripts/` must run on standard Node.js (≥ 20) without external packages.
+2. **Zero Dependencies for Helpers:** Executable scripts in `skills/super-site-master/scripts/` must run on standard Node.js (`>= 20`, tested in CI on Node 22) without external packages.
 3. **Security & Accessibility Are Non-Negotiable:** Every pattern must respect WCAG 2.2 AA, `prefers-reduced-motion`, strict CSP (no `unsafe-inline` scripts), and fail-closed Cloudflare security practices.
 4. **No Personal Data or Local Paths:** Never commit machine-specific paths, credentials, or personal emails.
 

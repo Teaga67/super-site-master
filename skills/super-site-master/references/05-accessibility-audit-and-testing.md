@@ -79,15 +79,17 @@ Nunca confie apenas em ler o código: **valide a página renderizada em navegado
 
 ### Fluxo "Reconnaissance-then-Action"
 1. **Suba o servidor local** (ex: `npm run dev` / `npm run preview`, ou `with_server.py` se disponível) e aguarde a porta ficar pronta.
-2. **Aguarde `networkidle`** antes de inspecionar o DOM ou capturar screenshots em apps dinâmicos.
+2. **Use critérios determinísticos de prontidão** (evite depender cegamente de `networkidle`, que falha ou dá timeout em apps com WebSockets, SSE, analytics ou polling):
+   - Navegue com `wait_until="load"` (ou `"domcontentloaded"` em SPAs) e aguarde explicitamente o marcador real da tela estar visível (`page.locator("main h1").wait_for(state="visible")` ou `expect(...)`). Use `networkidle` apenas em páginas estáticas simples sem conexões persistentes.
+   - Em testes determinísticos, bloqueie ou mocke scripts/APIs externos.
 3. **Inspecione em múltiplos viewports:**
    - Mobile: `390×844` (e checar `320px` mínimo sem overflow horizontal: `document.documentElement.scrollWidth <= window.innerWidth`).
    - Tablet: `768×1024`.
    - Desktop: `1440×900`.
-4. **Capture evidências e verifique logs:**
+4. **Capture evidências e verifique acessibilidade (automática + manual):**
    - Zero erros em `console.error` e zero exceções em `pageerror`.
    - Zero respostas `4xx`/`5xx` inesperadas em assets/API.
-   - Teste interações reais: abrir/fechar modal com clique e `Escape`, navegar por `Tab`, enviar formulário válido e inválido, alternar Light/Dark mode (se houver).
+   - Combine varredura automática (`axe-core` / Playwright `@axe-core/playwright`, quando instalado) com validação manual de teclado (`Tab`, `Escape`), foco visível, zoom/reflow e leitor de tela nos fluxos críticos — automação sozinha não comprova conformidade WCAG completa.
 
 ### Template Mínimo de Verificação (Python Playwright)
 ```python
@@ -106,7 +108,8 @@ with sync_playwright() as p:
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
 
-        page.goto("http://localhost:5173", wait_until="networkidle")
+        page.goto("http://localhost:5173", wait_until="load", timeout=15000)
+        page.locator("main").wait_for(state="visible", timeout=10000)
         overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
         assert not overflow, f"Overflow horizontal detectado em {name} ({w}x{h})"
         assert not errors, f"Erros de console/runtime em {name}: {errors}"

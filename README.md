@@ -7,12 +7,13 @@
  ╚════██║██║   ██║██╔═══╝ ██╔══╝  ██╔══██╗  ╚════██║██║   ██║   ██╔══╝
  ███████║╚██████╔╝██║     ███████╗██║  ██║  ███████║██║   ██║   ███████╗
  ╚══════╝ ╚═════╝ ╚═╝     ╚══════╝╚═╝  ╚═╝  ╚══════╝╚═╝   ╚═╝   ╚══════╝
- ███╗   ███╗ █████╗ ███████╗████████╗███████╗██████╗
- ████╗ ████║██╔══██╗██╔════╝╚══██╔══╝██╔════╝██╔══██╗
- ██╔████╔██║███████║███████╗   ██║   █████╗  ██████╔╝
- ██║╚██╔╝██║██╔══██║╚════██║   ██║   ██╔══╝  ██╔══██╗
- ██║ ╚═╝ ██║██║  ██║███████║   ██║   ███████╗██║  ██║
- ╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
+
+          ███╗   ███╗ █████╗ ███████╗████████╗███████╗██████╗
+          ████╗ ████║██╔══██╗██╔════╝╚══██╔══╝██╔════╝██╔══██╗
+          ██╔████╔██║███████║███████╗   ██║   █████╗  ██████╔╝
+          ██║╚██╔╝██║██╔══██║╚════██║   ██║   ██╔══╝  ██╔══██╗
+          ██║ ╚═╝ ██║██║  ██║███████║   ██║   ███████╗██║  ██║
+          ╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
 
 ────────────────────────────────────────────────────────────────────────
                   Studio-grade web craft for AI agents
@@ -141,7 +142,21 @@ node skills/super-site-master/scripts/generate-favicons.mjs \
   --accent "#DAA65E"
 ```
 
-Outputs: `favicon.svg`, `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180×180), `icon-192.png`, `icon-512.png`, and `site.webmanifest`.
+Outputs: `favicon.svg` (with `prefers-color-scheme: dark` support), `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180×180 opaque full-bleed), `icon-192.png` (`any`), `icon-512.png` (`any`), `icon-512-maskable.png` (`maskable` with 80% safe-zone padding), and `site.webmanifest` (`id`, `lang`, `description`). Run with `--help` for all options.
+
+---
+
+## Agent Compatibility & Language Policy
+
+| Agent / Harness | Install Path | Status |
+| :--- | :--- | :--- |
+| **Antigravity** | `.agents/skills/super-site-master/` or `~/.gemini/config/skills/super-site-master/` | Native (`SKILL.md` + `plugin.json`) |
+| **Claude Code** | `.claude/skills/super-site-master/` or `npx skills add Teaga67/super-site-master` | Native (`SKILL.md`) |
+| **Cursor / Codex / OpenCode** | `.agents/skills/super-site-master/` + `AGENTS.md` | Native (`SKILL.md` + `AGENTS.md`) |
+| **LLM Crawlers / Tooling** | `llms.txt` at repository root | Native |
+
+- **Language policy:** Repository metadata (`README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `llms.txt`, `CHANGELOG.md`) is maintained in English with full Brazilian Portuguese parity in `README.pt-BR.md`. Skill instructions (`SKILL.md` + `references/`) use a bilingual EN/PT-BR trigger description and Portuguese body for high-signal reasoning; modern frontier models execute them seamlessly in any target site language.
+- **Known limitations:** The favicon generator outputs a 4-bar geometric default emblem (replace with custom brand artwork when provided). Security guidance in module `06` is Cloudflare-first but includes explicit adaptation notes for Vercel, Netlify, Node/Express, and Nginx.
 
 ---
 

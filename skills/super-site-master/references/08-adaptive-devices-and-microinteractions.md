@@ -20,7 +20,7 @@ Use Media Queries de capacidade real do dispositivo (**feature detection**, nunc
 
 | Sinal do Dispositivo / OS | Como Detectar (CSS / JS) | Adaptação Obrigatória |
 | :--- | :--- | :--- |
-| **Mouse / Trackpad vs Toque (iOS/Android)** | `@media (hover: hover) and (pointer: fine)` vs `@media (pointer: coarse)` | **Hover magnético (`Botão ímã`) e efeitos dependentes de cursor só rodam em `pointer: fine`.** Em `pointer: coarse` (celulares/tablets), amplie hit targets para `≥ 48×48px`, desative hover sticky e garanta alternativas táteis diretas. |
+| **Mouse / Trackpad vs Toque (iOS/Android)** | `@media (hover: hover) and (pointer: fine)` vs `@media (pointer: coarse)` | **Hover magnético (`Botão ímã`) e efeitos dependentes de cursor só rodam em `pointer: fine`.** Mantenha alvos de toque **≥ 44×44px** como mínimo geral e amplie para **≥ 48×48px** em `pointer: coarse` (celulares/tablets), desativando hover sticky. |
 | **Notch, Dynamic Island & Home Indicator (iOS/Android)** | `viewport-fit=cover` + `env(safe-area-inset-top/right/bottom/left)` | Aplique `padding` com `env(safe-area-inset-*)` no header fixo, barras inferiores, drawers e rodapés em modo fullscreen/PWA. |
 | **Densidade de Tela (Retina / HiDPI / 3x)** | `Math.min(window.devicePixelRatio || 1, 2)` em `<canvas>` + `srcset`/`sizes` em `<img>` | Escale todo `<canvas>` pelo DPR para linhas cirurgicamente nítidas sem gastar GPU à toa em telas 3x/4x. |
 | **Tema do Sistema (macOS/Windows/iOS/Android)** | `@media (prefers-color-scheme: dark)` + `color-scheme: light dark` | Sincronize o tema inicial com o SO (sem flicker), ajustando scrollbars nativas, `<select>`, `<meta name="theme-color">` e controles do navegador. |
@@ -31,13 +31,22 @@ Use Media Queries de capacidade real do dispositivo (**feature detection**, nunc
 
 ---
 
-## Parte 2 — Catálogo dos 10 Padrões de Microinterações Físicas de Elite
+## Parte 2 — Biblioteca Condicional dos 10 Padrões de Microinterações Físicas
 
-Toda interação abaixo deve obedecer a 4 regras de engenharia:
-1. **GPU-first (60fps):** anime `transform`, `opacity`, `clip-path`, `stroke-dashoffset` e filtros SVG controlados (evite layout thrashing).
-2. **Física real:** use curvas exponenciais (`cubic-bezier(0.16, 1, 0.3, 1)`) para assentamento e curvas de mola controlada (`cubic-bezier(0.34, 1.56, 0.64, 1)`) para elasticidade/overshoot sutil.
-3. **100% acessível por teclado e toque:** nunca prenda uma ação exclusivamente ao mouse.
-4. **CSP estrita compatível:** zero `eval`, zero handlers inline `onclick=`.
+> **Não são obrigatórias em todo site.** Escolha apenas as interações que servem ao fluxo real e ao **modo da superfície** (precedência do briefing — `HG-01` / `HG-05`):
+
+| Modo da Superfície | Orçamento Recomendado | Padrões Mais Adequados |
+| :--- | :--- | :--- |
+| **Persuade** (Landing / Marketing) | 2 a 4 padrões + 1 protagonista | Progresso contínuo, navbar deslizante, botão ímã (`pointer: fine`), botão→progresso no formulário, skeleton/stagger |
+| **Experience** (Portfólio / Showcase) | 3 a 5 padrões | Coreografia editorial, coração líquido, menu da origem, busca suave, botão ímã |
+| **Operate** (SaaS / Dashboard / Admin) | 1 a 2 padrões utilitários | Skeleton/stagger, busca suave (`⌘K`/`Ctrl K`), switch elástico, segurar para confirmar em ação destrutiva |
+| **Read** (Docs / Blog / Editorial) | 0 a 1 padrão discreto | Progresso de leitura contínuo e busca expansível (zero efeitos decorativos) |
+
+### Parâmetros Numéricos de Referência & Regras de Engenharia
+1. **GPU-first (objetivo 60fps em hardware típico):** anime `transform`, `opacity`, `clip-path`, `stroke-dashoffset` e filtros SVG controlados (evite layout thrashing).
+2. **Parâmetros base:** assentamento exponencial `cubic-bezier(0.16, 1, 0.3, 1)` (`260–460ms`), mola elástica `cubic-bezier(0.34, 1.56, 0.64, 1)` (`380–500ms`), atração magnética máxima `6–10px`, `hold-to-confirm` `1000–1200ms`, stagger `40–60ms` com teto de `300ms`.
+3. **100% acessível por teclado e toque:** nunca prenda uma ação exclusivamente ao mouse e degrada graciosamente sob `prefers-reduced-motion: reduce`.
+4. **Compatível com CSP estrita (`06`):** zero `eval`, zero handlers inline `onclick=`, zero atributos `style="..."` escritos no HTML (use classes CSS, CSSOM `el.style.transform` e `<svg><defs><filter>`).
 
 ---
 

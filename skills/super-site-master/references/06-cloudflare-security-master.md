@@ -86,7 +86,17 @@ O objetivo é encontrar vulnerabilidades que **violem uma fronteira de confianç
 
 Todo site entregue para produção deve incluir defesa em profundidade via headers HTTP.
 
-### Template `_headers` (Cloudflare Pages) / Middleware de Headers
+### Perfis de CSP por Stack & Compatibilidade com Motion/Estilos
+
+`script-src` e `style-src` são diretivas distintas. **Nunca use `'unsafe-inline'` nem `'unsafe-eval'` em `script-src` em produção.** Escolha o perfil de acordo com a arquitetura real do projeto (valide antes com `Content-Security-Policy-Report-Only` quando migrar um app existente):
+
+| Arquitetura / Stack | `script-src` | `style-src` | Notas de Compatibilidade |
+| :--- | :--- | :--- | :--- |
+| **Site Estático / Cloudflare Pages (CSS externo)** | `'self'` (+ `https://challenges.cloudflare.com` se usar Turnstile) | `'self'` (+ origens de fonte como `https://fonts.googleapis.com`) | Sem atributos `style="..."` no HTML. Animações via CSSOM (`el.style.transform`) e filtros SVG inline (`<filter id="liquid-goo">`) **não** violam `style-src 'self'`. |
+| **SPA (Vite / React / Vue / Tailwind)** | `'self'` (bundles externos com hash) | `'self'` (ou `'unsafe-inline'` documentado apenas se biblioteca de UI injetar `<style>` em runtime) | Em dev (HMR), use política separada; em produção, externalize CSS e remova `'unsafe-eval'`. |
+| **SSR (Next.js App Router / Cloudflare Workers)** | `'nonce-<random>' 'strict-dynamic'` | `'self' 'nonce-<random>'` (ou hash SHA-256 para estilos críticos) | Gere um nonce criptográfico novo **por requisição** no middleware; nunca cacheie HTML com nonce reutilizado. |
+
+### Template `_headers` (Cloudflare Pages — Perfil Estático / CSS Externo)
 
 ```text
 /*
@@ -97,20 +107,20 @@ Todo site entregue para produção deve incluir defesa em profundidade via heade
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 ```
 
 ### Ajustes Obrigatórios de CSP por Cenário
-- **Sites SSR / Workers / Next.js com scripts inline:** substitua qualquer script inline por **nonce criptográfico por requisição** (`'nonce-<random>' 'strict-dynamic'`) — **nunca use `'unsafe-inline'` nem `'unsafe-eval'` em `script-src`**.
 - **Trusted Types (quando suportado pelo app):** adicione `require-trusted-types-for 'script'` para bloquear sinks DOM XSS nativamente.
 - **Rotas privadas / API autenticada:** adicione `Cache-Control: private, no-store`.
 - **Sem Cloudflare Turnstile:** remova `https://challenges.cloudflare.com` de `script-src`, `connect-src` e `frame-src` (princípio do menor privilégio).
+- **Exceção temporária de `style-src 'unsafe-inline'`:** só adote se uma biblioteca de terceiros exigir injeção de `<style>` sem suporte a nonce — documente o motivo e mantenha `script-src` estrito.
 
 ---
 
 ## Parte 4 — Cloudflare Turnstile (`turnstile-spin`) — Proteção Anti-Bot Canônica
 
-Use **Cloudflare Turnstile** em todo formulário ou endpoint público sujeito a spam/abuso (cadastro, login, contato, comentários, reset de senha, checkout) que possua backend.
+Use **Cloudflare Turnstile** em todo formulário ou endpoint público sujeito a spam/abuso (cadastro, login, contato, comentários, reset de senha, checkout) que possua backend. **Atenção:** Turnstile reduz abuso automatizado, mas **não substitui** autenticação, autorização, rate limiting por conta/IP nem validação de entrada no servidor.
 
 ### Contrato de Integração ("Gate, Don't Replace")
 1. **Frontend:** carregue `https://challenges.cloudflare.com/turnstile/v0/api.js` com `async defer` e renderize o widget com `data-sitekey` e um `data-action` explícito (1–32 caracteres `[a-zA-Z0-9_-]`, ex: `signup`, `contact`, `login`).
@@ -216,3 +226,13 @@ export async function verifyCloudflareAccessJwt(
   return payload; // email, sub, custom claims validados criptograficamente
 }
 ```
+
+---
+
+## Parte 6 — Uso Fora da Cloudflare (Vercel, Netlify, Node/Express, Nginx)
+
+A metodologia de auditoria (Partes 1 e 2), os perfis de CSP/Headers (Parte 3) e o **Turnstile `siteverify`** (Parte 4 — funciona em qualquer backend HTTP) **não exigem hospedagem na Cloudflare**:
+
+- **Vercel:** configure headers em `vercel.json` (`headers`) ou `next.config.*` (`headers()`) + `middleware.ts` para nonces dinâmicos.
+- **Netlify:** use `public/_headers` ou `netlify.toml` com o mesmo formato da Parte 3.
+- **Node/Express/Fastify/Nginx:** aplique os headers no proxy reverso ou middleware (`helmet` configurado com CSP estrita) e proteja rotas administrativas com OIDC/SSO + MFA no provedor de identidade equivalente ao Cloudflare Access.

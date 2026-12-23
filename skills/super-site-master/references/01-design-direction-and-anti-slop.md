@@ -59,12 +59,15 @@ Mesmo sem gradiente roxo, um site ainda denuncia IA quando segue o **esqueleto m
 3. **Fotografia e visualização real nas obras/recursos:** em vez de listas secas só de texto, use galeria editorial assimétrica com imagens de proporção generosa, revelação suave no hover e dados técnicos sobrepostos com elegância.
 4. **Geometria intencional:** use cantos vivos/arquitetônicos (`0px` a `4px`) ou raios coerentes com a marca — evite arredondar tudo igualmente em `12px–16px` como kit SaaS padrão.
 
-### Banimentos Absolutos (Nunca usar)
-- **Entregar site sem favicon e pacote de ícones** (`favicon.svg`, `favicon.ico`/PNGs, `apple-touch-icon.png`, `site.webmanifest`).
-- **Kicker / eyebrow em ALL-CAPS acima de títulos** (ex: `OUR FEATURES` acima de `H2`). Delete o rótulo; deixe o título trabalhar sozinho.
-- **Cards aninhados dentro de cards.**
-- **Emojis ou glifos Unicode como ícones de UI.** Use biblioteca vetorial consistente (`lucide-react`, Heroicons, Phosphor ou SVG autoral com mesmo stroke/weight).
+### Defeitos Objetivos (Inegociáveis — HG-02 / HG-04)
+- **Entregar site sem favicon e pacote de ícones** (`favicon.svg` com `prefers-color-scheme`, `favicon.ico`/PNGs, `apple-touch-icon.png` opaco, `icon-512-maskable.png`, `site.webmanifest`).
 - **Símbolos carregados/extremistas** como ornamento.
+- **Violações de acessibilidade** (contraste insuficiente, foco removido sem substituto, semântica quebrada).
+
+### Anti-Padrões Visuais (Evitar por padrão — só usar com justificativa explícita do briefing ou sistema de design)
+- **Kicker / eyebrow em ALL-CAPS acima de todo título** (ex: `OUR FEATURES` acima de `H2`). Por padrão, deixe o título trabalhar sozinho.
+- **Cards aninhados dentro de cards.**
+- **Emojis ou glifos Unicode como ícones de UI.** Prefira biblioteca vetorial consistente (`lucide-react`, Heroicons, Phosphor ou SVG autoral com mesmo stroke/weight).
 
 ### Clichês de IA (Recuse por padrão — só use se o briefing exigir explicitamente)
 1. **Fundo creme quente (`#F4F1EA`) + serifa alta + acento terracota (`#D97757`)** repetido em todo projeto.

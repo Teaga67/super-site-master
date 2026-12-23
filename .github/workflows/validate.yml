@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Validate SKILL.md, plugin.json, llms.txt and relative links
+      - name: Validate SKILL.md, references, plugin.json, llms.txt and ASCII banners
         run: |
           node -e '
             const fs = require("node:fs");
@@ -33,20 +33,35 @@ jobs:
               throw new Error("Invalid plugin.json");
             }
 
-            // 2. Validate SKILL.md frontmatter & links
+            // 2. Validate SKILL.md frontmatter, HG-01..HG-08 IDs, and links
             const skillDir = "skills/super-site-master";
             const content = fs.readFileSync(path.join(skillDir, "SKILL.md"), "utf8");
-            if (!/^---\n[\s\S]*?\bname:\s*super-site-master\b[\s\S]*?\bdescription:/m.test(content)) {
+            if (!/^---\r?\n[\s\S]*?\bname:\s*super-site-master\b[\s\S]*?\bdescription:/m.test(content)) {
               throw new Error("Invalid SKILL.md frontmatter");
+            }
+            for (let n = 1; n <= 8; n++) {
+              const id = `HG-0${n}`;
+              if (!content.includes(id)) throw new Error("Missing Hard Gate ID: " + id);
             }
             const links = [...content.matchAll(/\]\((\.\/(?:references|scripts)\/[^)]+)\)/g)].map((m) => m[1]);
             if (links.length < 9) throw new Error("Expected at least 9 relative links in SKILL.md");
             for (const rel of links) {
-              const target = path.join(skillDir, rel);
-              if (!fs.existsSync(target)) throw new Error("Broken SKILL.md link: " + rel);
+              if (!fs.existsSync(path.join(skillDir, rel))) throw new Error("Broken SKILL.md link: " + rel);
             }
 
-            // 3. Validate llms.txt links
+            // 3. Validate internal relative links inside all references/01..08.md
+            const refDir = path.join(skillDir, "references");
+            for (const file of fs.readdirSync(refDir).filter((f) => f.endsWith(".md"))) {
+              const refPath = path.join(refDir, file);
+              const refTxt = fs.readFileSync(refPath, "utf8");
+              for (const m of refTxt.matchAll(/\]\((\.[^)#]+)(?:#[^)]+)?\)/g)) {
+                if (!fs.existsSync(path.resolve(refDir, m[1]))) {
+                  throw new Error(`Broken link in ${file}: ${m[1]}`);
+                }
+              }
+            }
+
+            // 4. Validate llms.txt links
             const llms = fs.readFileSync("llms.txt", "utf8");
             const llmsLinks = [...llms.matchAll(/\]\((\.\/[^)]+)\)/g)].map((m) => m[1]);
             if (llmsLinks.length < 10) throw new Error("Expected at least 10 links in llms.txt");
@@ -54,29 +69,140 @@ jobs:
               if (!fs.existsSync(rel)) throw new Error("Broken llms.txt link: " + rel);
             }
 
-            // 4. Ensure README uses ASCII art header (no external/local banner asset dependency)
-            const readme = fs.readFileSync("README.md", "utf8");
-            if (!readme.includes("```text") || readme.includes("./assets/")) {
-              throw new Error("README.md should use ASCII art without assets/ references");
+            // 5. Validate ASCII art banners in README.md and README.pt-BR.md (<= 72 cols, intact block)
+            for (const rf of ["README.md", "README.pt-BR.md"]) {
+              const txt = fs.readFileSync(rf, "utf8");
+              if (txt.includes("./assets/")) throw new Error(rf + " still references ./assets/");
+              const m = txt.match(/```text\r?\n([\s\S]*?)\r?\n```/);
+              if (!m) throw new Error("Missing ASCII banner in " + rf);
+              const lines = m[1].split(/\r?\n/);
+              const maxW = Math.max(...lines.map((l) => [...l].length));
+              if (maxW > 72) throw new Error(`${rf} ASCII banner exceeds 72 cols (${maxW})`);
+              if (!m[1].includes("███████╗") || !m[1].includes("███╗   ███╗")) {
+                throw new Error(`${rf} ASCII banner block lettering appears corrupted`);
+              }
             }
 
-            console.log("Validated plugin.json, SKILL.md (" + links.length + " links), llms.txt (" + llmsLinks.length + " links), and ASCII header.");
+            console.log("All markdown, HG IDs, links, plugin.json, llms.txt, and ASCII banners validated.");
           '
 
-      - name: Syntax check and test favicon generator
+      - name: Test generate-favicons.mjs (CLI validation + binary PNG/ICO/SVG/manifest checks)
         run: |
           node --check skills/super-site-master/scripts/generate-favicons.mjs
-          node skills/super-site-master/scripts/generate-favicons.mjs \
-            --out /tmp/favicon-ci-test \
-            --name "CI Test" \
-            --short "CI" \
-            --bg "#0D1E26" \
-            --fg "#F4F6F9" \
-            --accent "#DAA65E"
-          for f in favicon.svg favicon.ico favicon-32x32.png apple-touch-icon.png icon-192.png icon-512.png site.webmanifest; do
-            test -s "/tmp/favicon-ci-test/$f" || { echo "Missing generated asset: $f"; exit 1; }
-          done
-          echo "All 7 favicon assets generated and verified."
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const zlib = require("node:zlib");
+            const { spawnSync } = require("node:child_process");
+
+            const script = "skills/super-site-master/scripts/generate-favicons.mjs";
+            const run = (args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+
+            // 1. --help must succeed
+            const help = run(["--help"]);
+            if (help.status !== 0 || !help.stdout.includes("Usage:")) {
+              throw new Error("--help failed: " + help.stderr);
+            }
+
+            // 2. Negative CLI cases must fail non-zero
+            for (const badArgs of [
+              ["--bogus", "1"],
+              ["--short"],
+              ["--bg", "zzz"],
+              ["--bg", "#123456", "--bg", "#000000"],
+              ["--name", "   "],
+            ]) {
+              const res = run(badArgs);
+              if (res.status === 0) {
+                throw new Error("Expected failure for args: " + JSON.stringify(badArgs));
+              }
+            }
+
+            // 3. Valid run + deep output verification
+            const outDir = "/tmp/favicon-ci-test";
+            fs.rmSync(outDir, { recursive: true, force: true });
+            const ok = run([
+              "--out", outDir,
+              "--name", "CI Test",
+              "--short", "CI",
+              "--lang", "en",
+              "--bg", "#0D1E26",
+              "--fg", "#F4F6F9",
+              "--accent", "#DAA65E",
+            ]);
+            if (ok.status !== 0) throw new Error("Valid generation failed: " + ok.stderr);
+
+            const expectedFiles = [
+              "favicon.svg",
+              "favicon.ico",
+              "favicon-32x32.png",
+              "apple-touch-icon.png",
+              "icon-192.png",
+              "icon-512.png",
+              "icon-512-maskable.png",
+              "site.webmanifest",
+            ];
+            for (const f of expectedFiles) {
+              const p = path.join(outDir, f);
+              if (!fs.existsSync(p) || fs.statSync(p).size === 0) {
+                throw new Error("Missing or empty asset: " + f);
+              }
+            }
+
+            // Verify favicon.svg has prefers-color-scheme: dark
+            const svg = fs.readFileSync(path.join(outDir, "favicon.svg"), "utf8");
+            if (!svg.includes("prefers-color-scheme: dark")) {
+              throw new Error("favicon.svg missing prefers-color-scheme: dark");
+            }
+
+            // Verify site.webmanifest fields & separated purposes
+            const manifest = JSON.parse(fs.readFileSync(path.join(outDir, "site.webmanifest"), "utf8"));
+            if (!manifest.id || !manifest.lang || !manifest.description) {
+              throw new Error("site.webmanifest missing id, lang, or description");
+            }
+            const purposes = manifest.icons.map((i) => i.purpose);
+            if (!purposes.includes("any") || !purposes.includes("maskable") || purposes.includes("any maskable")) {
+              throw new Error("site.webmanifest must separate any and maskable purposes");
+            }
+
+            // Verify PNG signature, dimensions, and corner alpha=255 for opaque full-bleed icons
+            function inspectPng(filePath) {
+              const buf = fs.readFileSync(filePath);
+              const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+              if (!buf.subarray(0, 8).equals(sig)) throw new Error("Invalid PNG signature: " + filePath);
+              const width = buf.readUInt32BE(16);
+              const height = buf.readUInt32BE(20);
+              let offset = 8;
+              const idatParts = [];
+              while (offset < buf.length) {
+                const len = buf.readUInt32BE(offset);
+                const type = buf.subarray(offset + 4, offset + 8).toString("ascii");
+                if (type === "IDAT") idatParts.push(buf.subarray(offset + 8, offset + 8 + len));
+                offset += 12 + len;
+              }
+              const raw = zlib.inflateSync(Buffer.concat(idatParts));
+              const topLeftAlpha = raw[4]; // byte 0 is filter, bytes 1..4 are RGBA of pixel (0,0)
+              return { width, height, topLeftAlpha };
+            }
+
+            const p32 = inspectPng(path.join(outDir, "favicon-32x32.png"));
+            const p180 = inspectPng(path.join(outDir, "apple-touch-icon.png"));
+            const p192 = inspectPng(path.join(outDir, "icon-192.png"));
+            const p512 = inspectPng(path.join(outDir, "icon-512.png"));
+            const pMask = inspectPng(path.join(outDir, "icon-512-maskable.png"));
+
+            if (p32.width !== 32 || p180.width !== 180 || p192.width !== 192 || p512.width !== 512 || pMask.width !== 512) {
+              throw new Error("Unexpected PNG dimensions");
+            }
+            if (p180.topLeftAlpha !== 255) {
+              throw new Error("apple-touch-icon.png corner is not opaque: alpha=" + p180.topLeftAlpha);
+            }
+            if (pMask.topLeftAlpha !== 255) {
+              throw new Error("icon-512-maskable.png corner is not opaque: alpha=" + pMask.topLeftAlpha);
+            }
+
+            console.log("Favicon CLI negative tests, PNG dimensions, corner opacity, SVG dark mode, and manifest schema passed.");
+          '
 
       - name: Check for accidental local paths or secrets
         run: |

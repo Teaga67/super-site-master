@@ -1,6 +1,6 @@
 # 04 — Engenharia Frontend, React/Next.js, View Transitions & Core Web Vitals
 
-> **Fontes sintetizadas:** `vercel-react-best-practices` (70 regras), `vercel-composition-patterns` (React 19), `vercel-react-view-transitions` (Vercel Engineering) e `web-perf` (Cloudflare).
+> **Fontes sintetizadas:** `vercel-react-best-practices`, `vercel-composition-patterns` (React 19), `vercel-react-view-transitions` (Vercel Engineering) e `web-perf` (Cloudflare).
 
 ---
 
@@ -9,13 +9,13 @@
 Aplique na ordem de maior impacto real:
 
 ### Prioridade 1 — Eliminar Waterfalls (CRÍTICO)
-- **Paralelize operações independentes:** use `Promise.all()` (ou `Promise.allSettled()`) em vez de `await` sequenciais.
+- **Paralelize operações independentes:** use `Promise.all()` (ou `Promise.allSettled()`) em vez de `await` sequenciais. Preserve dependências reais, limite concorrência em lotes grandes para não sobrecarregar APIs/bancos e trate falhas conforme a criticidade.
 - **Inicie promises cedo, aguarde tarde:** dispare fetches independentes no início da rota/loader antes de validar etapas síncronas ou branches independentes.
 - **Adie `await` para o branch que realmente precisa:** cheque condições síncronas baratas antes de aguardar chamadas remotas.
 - **Streaming com `<Suspense>`:** envolva seções lentas em fronteiras `<Suspense>` para liberar o shell imediato sem bloquear o LCP.
 
 ### Prioridade 2 — Otimização de Bundle (CRÍTICO)
-- **Zero barrel imports pesados:** importe diretamente o módulo necessário (ex: `lucide-react/dist/esm/icons/...` ou configuração `optimizePackageImports` do Next.js) em vez de puxar bibliotecas inteiras (`lodash`, `moment`, ícones em bloco).
+- **Zero barrel imports pesados:** use imports públicos diretos ou `optimizePackageImports` (Next.js) / tree-shaking nativo do bundler em vez de puxar bibliotecas inteiras (`lodash`, `moment`, ícones em bloco). Evite caminhos internos não documentados de `node_modules`.
 - **Dynamic imports para blocos pesados:** carregue editores, mapas, gráficos pesados e modais raros sob demanda (`next/dynamic` / `React.lazy`).
 - **Adie scripts de terceiros:** carregue analytics, widgets de chat e tracking após hidratação e somente respeitando consentimento.
 - **Preload por intenção:** pré-carregue chunks/rotas críticas em `onMouseEnter`/`onFocus` quando fizer sentido.
@@ -51,7 +51,7 @@ Evite componentes monolíticos entupidos de props booleanas (`isCompact`, `hasFo
 
 ## 3. Animações Nativas com View Transitions (`<ViewTransition>`)
 
-Use a View Transition API nativa para comunicar **continuidade espacial** — se não consegue articular o que a transição comunica, não anime:
+Use a View Transition API nativa (`document.startViewTransition` ou `<ViewTransition>` disponível no React 19.3+ / Next.js App Router — sempre verifique a versão instalada no projeto e forneça degradação graciosa em navegadores sem suporte) para comunicar **continuidade espacial** — se não consegue articular o que a transição comunica, não anime:
 
 | Contexto | Padrão Recomendado |
 | :--- | :--- |
@@ -68,7 +68,9 @@ Use a View Transition API nativa para comunicar **continuidade espacial** — se
 
 ## 4. Core Web Vitals & Auditoria `web-perf` (Cloudflare)
 
-### Metas de Produção (Bom / Precisa Melhorar / Ruim)
+### Metas de Produção (Laboratório vs. Campo — Bom / Precisa Melhorar / Ruim)
+
+> **Disciplina de medição:** diferencie sempre métricas de **laboratório** (Lighthouse/DevTools local) de dados de **campo** (CrUX/RUM). Nunca declare *"Core Web Vitals verdes"* sem registrar dispositivo, rede, rota e data da medição. Aplique `fetchpriority`, `loading="lazy"` e `content-visibility` com critério (não mecanicamente), medindo antes e depois.
 
 | Métrica | Bom (Meta) | Limite Máximo | Principais Vilões |
 | :--- | :--- | :--- | :--- |

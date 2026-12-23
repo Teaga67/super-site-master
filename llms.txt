@@ -19,7 +19,7 @@
 
 ## Executable Helpers
 
-- [generate-favicons.mjs](./skills/super-site-master/scripts/generate-favicons.mjs): Zero-dependency Node.js CLI that generates `favicon.svg`, `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180x180), `icon-192.png`, `icon-512.png`, and `site.webmanifest`.
+- [generate-favicons.mjs](./skills/super-site-master/scripts/generate-favicons.mjs): Zero-dependency Node.js CLI (`--help`, strict validation) that generates `favicon.svg` (with `prefers-color-scheme: dark`), `favicon.ico`, `favicon-32x32.png`, `apple-touch-icon.png` (180x180 opaque), `icon-192.png` (`any`), `icon-512.png` (`any`), `icon-512-maskable.png` (`maskable`, 80% safe zone), and `site.webmanifest` (`id`, `lang`, `description`).
 
 ## Repository Metadata
 

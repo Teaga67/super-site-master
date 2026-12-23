@@ -1,34 +1,120 @@
 #!/usr/bin/env node
 /**
- * Super Site Master — Gerador Zero-Dependency de Pacote de Favicons & App Icons
- * Gera: favicon.svg, favicon.ico, favicon-32x32.png, apple-touch-icon.png (180x180),
- *       icon-192.png, icon-512.png e site.webmanifest usando apenas Node.js nativo.
+ * Super Site Master — Zero-Dependency Favicon & PWA App Icon Pack Generator
  *
- * Uso:
- *   node generate-favicons.mjs --out ./public --name "Tátil" --short "Tátil" --bg "#0F2430" --fg "#F4F6F9" --accent "#C88A3B"
+ * Generates:
+ *   - favicon.svg           (with @media (prefers-color-scheme: dark) support)
+ *   - favicon.ico           (32x32 ICO container)
+ *   - favicon-32x32.png     (32x32 transparent rounded badge)
+ *   - apple-touch-icon.png  (180x180 opaque full-bleed for iOS — no black corners)
+ *   - icon-192.png          (192x192 purpose: "any")
+ *   - icon-512.png          (512x512 purpose: "any")
+ *   - icon-512-maskable.png (512x512 opaque full-bleed with 80% safe-zone padding)
+ *   - site.webmanifest      (complete W3C Web App Manifest with id, lang, description)
+ *
+ * Note: Uses a clean 4-bar geometric emblem as a production-ready default.
+ * Replace the generated icons with your brand's custom artwork when available.
  */
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
+const HEX_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+const ALLOWED_FLAGS = new Set([
+  'out',
+  'name',
+  'short',
+  'description',
+  'lang',
+  'bg',
+  'fg',
+  'accent',
+  'bg-dark',
+  'fg-dark',
+]);
+
+const HELP_TEXT = `Usage:
+  node generate-favicons.mjs [options]
+
+Options:
+  --out <dir>            Output directory (default: ./public)
+  --name <string>        Full app/site name (default: Brand)
+  --short <string>       Short name for PWA homescreen (default: Brand)
+  --description <text>   Manifest description (default: "<name> web application")
+  --lang <bcp47>         Manifest language tag (default: en)
+  --bg <#hex>            Primary background hex color (default: #0D1E26)
+  --fg <#hex>            Primary foreground hex color (default: #F4F6F9)
+  --accent <#hex>        Accent bar hex color (default: #DAA65E)
+  --bg-dark <#hex>       Dark-mode SVG background hex (default: #F4F6F9)
+  --fg-dark <#hex>       Dark-mode SVG foreground hex (default: #0D1E26)
+  -h, --help             Show this help message and exit
+`;
+
 function parseArgs(argv) {
   const args = {
     out: './public',
     name: 'Brand',
     short: 'Brand',
-    bg: '#0E2430',
+    description: '',
+    lang: 'en',
+    bg: '#0D1E26',
     fg: '#F4F6F9',
-    accent: '#C88A3B',
+    accent: '#DAA65E',
+    'bg-dark': '#F4F6F9',
+    'fg-dark': '#0D1E26',
   };
-  for (let i = 2; i < argv.length; i += 2) {
-    const key = argv[i]?.replace(/^--/, '');
+
+  const seen = new Set();
+  for (let i = 2; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '-h' || token === '--help') {
+      return { help: true };
+    }
+    if (!token.startsWith('--')) {
+      throw new Error(`Unexpected positional argument: "${token}". Use --help for usage.`);
+    }
+    const key = token.slice(2);
+    if (!ALLOWED_FLAGS.has(key)) {
+      throw new Error(`Unknown option: "--${key}". Use --help to see supported options.`);
+    }
+    if (seen.has(key)) {
+      throw new Error(`Duplicate option: "--${key}".`);
+    }
+    seen.add(key);
     const val = argv[i + 1];
-    if (key && val !== undefined && key in args) {
-      args[key] = val;
+    if (val === undefined || val.startsWith('--')) {
+      throw new Error(`Option "--${key}" requires a value.`);
+    }
+    args[key] = val;
+    i += 1;
+  }
+
+  for (const [textKey, maxLen] of [['out', 260], ['name', 120], ['short', 40], ['lang', 20]]) {
+    if (!args[textKey] || !args[textKey].trim()) {
+      throw new Error(`Option "--${textKey}" must be a non-empty string.`);
+    }
+    args[textKey] = args[textKey].trim();
+    if (args[textKey].length > maxLen) {
+      throw new Error(`Option "--${textKey}" exceeds maximum length (${maxLen}).`);
     }
   }
-  return args;
+
+  for (const colorKey of ['bg', 'fg', 'accent', 'bg-dark', 'fg-dark']) {
+    if (!HEX_RE.test(args[colorKey])) {
+      throw new Error(
+        `Invalid hex color for "--${colorKey}": "${args[colorKey]}". Expected #RGB or #RRGGBB.`,
+      );
+    }
+  }
+
+  if (!args.description.trim()) {
+    args.description = `${args.name} web application`;
+  } else {
+    args.description = args.description.trim();
+  }
+
+  return { help: false, args };
 }
 
 function hexToRgb(hex) {
@@ -38,7 +124,7 @@ function hexToRgb(hex) {
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
 
-// Tabela CRC32 para chunks PNG válidos
+// CRC32 lookup table for valid PNG chunks
 const CRC_TABLE = new Uint32Array(256);
 for (let n = 0; n < 256; n += 1) {
   let c = n;
@@ -71,7 +157,7 @@ function encodePng(width, height, rgba) {
   const raw = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y += 1) {
     const rowStart = y * (stride + 1);
-    raw[rowStart] = 0; // filtro None
+    raw[rowStart] = 0;
     rgba.copy(raw, rowStart + 1, y * stride, (y + 1) * stride);
   }
 
@@ -94,23 +180,37 @@ function encodePng(width, height, rgba) {
   ]);
 }
 
-// Rasteriza o emblema arquitetônico de 4 lâminas verticais com cantos arredondados e super-amostragem 4x
-function renderBrandPng(size, bgHex, fgHex, accentHex) {
+/**
+ * Renders the 4-bar emblem with 4x4 supersampling.
+ * - fullBleed: true  -> opaque square canvas (required for apple-touch-icon and maskable PWA icons)
+ * - fullBleed: false -> rounded badge with transparent corners (for standard browser favicons)
+ * - safeScale: scales the inner emblem (0.76 for maskable keeps art well inside the 80% safe circle)
+ */
+function renderBrandPng(size, bgHex, fgHex, accentHex, { fullBleed = false, safeScale = 1.0 } = {}) {
   const bg = hexToRgb(bgHex);
   const fg = hexToRgb(fgHex);
   const acc = hexToRgb(accentHex);
   const rgba = Buffer.alloc(size * size * 4);
+
+  const scaleBar = (b) => ({
+    x0: 0.5 + (b.x0 - 0.5) * safeScale,
+    x1: 0.5 + (b.x1 - 0.5) * safeScale,
+    y0: 0.5 + (b.y0 - 0.5) * safeScale,
+    y1: 0.5 + (b.y1 - 0.5) * safeScale,
+    color: b.color,
+  });
 
   const bars = [
     { x0: 0.21, x1: 0.295, y0: 0.27, y1: 0.73, color: fg },
     { x0: 0.37, x1: 0.455, y0: 0.16, y1: 0.84, color: fg },
     { x0: 0.53, x1: 0.615, y0: 0.33, y1: 0.67, color: acc },
     { x0: 0.69, x1: 0.775, y0: 0.22, y1: 0.78, color: fg },
-  ];
+  ].map(scaleBar);
 
   const cornerR = 0.16;
 
   function inRoundedSquare(u, v) {
+    if (fullBleed) return true;
     const dx = Math.max(Math.abs(u - 0.5) - (0.5 - cornerR), 0);
     const dy = Math.max(Math.abs(v - 0.5) - (0.5 - cornerR), 0);
     return dx * dx + dy * dy <= cornerR * cornerR;
@@ -125,7 +225,7 @@ function renderBrandPng(size, bgHex, fgHex, accentHex) {
     return dx * dx + dy * dy <= r * r;
   }
 
-  const ss = 4; // 4x4 supersampling para bordas perfeitamente lisas
+  const ss = 4;
   const invTotal = 1 / (ss * ss);
 
   for (let y = 0; y < size; y += 1) {
@@ -161,7 +261,7 @@ function renderBrandPng(size, bgHex, fgHex, accentHex) {
         rgba[idx] = Math.round(rAcc / samples);
         rgba[idx + 1] = Math.round(gAcc / samples);
         rgba[idx + 2] = Math.round(bAcc / samples);
-        rgba[idx + 3] = Math.round(aAcc * invTotal);
+        rgba[idx + 3] = fullBleed ? 255 : Math.round(aAcc * invTotal);
       }
     }
   }
@@ -169,56 +269,78 @@ function renderBrandPng(size, bgHex, fgHex, accentHex) {
   return encodePng(size, size, rgba);
 }
 
-// Empacota PNG 32x32 dentro de um contêiner ICO padrão moderno (Windows/Chrome/Safari)
 function wrapPngAsIco(png32) {
   const header = Buffer.alloc(22);
-  header.writeUInt16LE(0, 0); // reserved
-  header.writeUInt16LE(1, 2); // type = 1 (ICO)
-  header.writeUInt16LE(1, 4); // count = 1
-  header[6] = 32; // width
-  header[7] = 32; // height
-  header[8] = 0; // palette
-  header[9] = 0; // reserved
-  header.writeUInt16LE(1, 10); // color planes
-  header.writeUInt16LE(32, 12); // bpp
-  header.writeUInt32LE(png32.length, 14); // image size
-  header.writeUInt32LE(22, 18); // offset
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(1, 4);
+  header[6] = 32;
+  header[7] = 32;
+  header[8] = 0;
+  header[9] = 0;
+  header.writeUInt16LE(1, 10);
+  header.writeUInt16LE(32, 12);
+  header.writeUInt32LE(png32.length, 14);
+  header.writeUInt32LE(22, 18);
   return Buffer.concat([header, png32]);
 }
 
-function buildFaviconSvg(bg, fg, accent) {
+function buildFaviconSvg(bg, fg, accent, bgDark, fgDark) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="11" fill="${bg}"/>
-  <rect x="13.5" y="17.5" width="5.4" height="29" rx="2.7" fill="${fg}"/>
-  <rect x="23.8" y="10.2" width="5.4" height="43.6" rx="2.7" fill="${fg}"/>
-  <rect x="34.1" y="21.2" width="5.4" height="21.6" rx="2.7" fill="${accent}"/>
-  <rect x="44.4" y="14.1" width="5.4" height="35.8" rx="2.7" fill="${fg}"/>
+  <style>
+    .bg { fill: ${bg}; }
+    .fg { fill: ${fg}; }
+    .ac { fill: ${accent}; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: ${bgDark}; }
+      .fg { fill: ${fgDark}; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="11"/>
+  <rect class="fg" x="13.5" y="17.5" width="5.4" height="29" rx="2.7"/>
+  <rect class="fg" x="23.8" y="10.2" width="5.4" height="43.6" rx="2.7"/>
+  <rect class="ac" x="34.1" y="21.2" width="5.4" height="21.6" rx="2.7"/>
+  <rect class="fg" x="44.4" y="14.1" width="5.4" height="35.8" rx="2.7"/>
 </svg>
 `;
 }
 
 async function main() {
-  const args = parseArgs(process.argv);
+  const parsed = parseArgs(process.argv);
+  if (parsed.help) {
+    process.stdout.write(HELP_TEXT);
+    return;
+  }
+
+  const { args } = parsed;
   const outDir = path.resolve(args.out);
   await fs.mkdir(outDir, { recursive: true });
 
-  const png32 = renderBrandPng(32, args.bg, args.fg, args.accent);
-  const png180 = renderBrandPng(180, args.bg, args.fg, args.accent);
-  const png192 = renderBrandPng(192, args.bg, args.fg, args.accent);
-  const png512 = renderBrandPng(512, args.bg, args.fg, args.accent);
+  const png32 = renderBrandPng(32, args.bg, args.fg, args.accent, { fullBleed: false });
+  const png180 = renderBrandPng(180, args.bg, args.fg, args.accent, { fullBleed: true, safeScale: 0.88 });
+  const png192 = renderBrandPng(192, args.bg, args.fg, args.accent, { fullBleed: false });
+  const png512 = renderBrandPng(512, args.bg, args.fg, args.accent, { fullBleed: false });
+  const png512Maskable = renderBrandPng(512, args.bg, args.fg, args.accent, {
+    fullBleed: true,
+    safeScale: 0.74,
+  });
   const ico = wrapPngAsIco(png32);
-  const svg = buildFaviconSvg(args.bg, args.fg, args.accent);
+  const svg = buildFaviconSvg(args.bg, args.fg, args.accent, args['bg-dark'], args['fg-dark']);
 
   const manifest = {
+    id: '/',
     name: args.name,
     short_name: args.short,
+    description: args.description,
+    lang: args.lang,
     start_url: '/',
     display: 'standalone',
     background_color: args.bg,
     theme_color: args.bg,
     icons: [
-      { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 
@@ -229,13 +351,14 @@ async function main() {
     fs.writeFile(path.join(outDir, 'apple-touch-icon.png'), png180),
     fs.writeFile(path.join(outDir, 'icon-192.png'), png192),
     fs.writeFile(path.join(outDir, 'icon-512.png'), png512),
+    fs.writeFile(path.join(outDir, 'icon-512-maskable.png'), png512Maskable),
     fs.writeFile(path.join(outDir, 'site.webmanifest'), JSON.stringify(manifest, null, 2) + '\n', 'utf8'),
   ]);
 
-  console.log(`Favicons e ícones gerados com sucesso em ${outDir}`);
+  console.log(`Generated 8 favicon/PWA assets in ${outDir}`);
 }
 
 main().catch((err) => {
-  console.error(err);
+  console.error(`Error: ${err.message}`);
   process.exit(1);
 });
